@@ -6,6 +6,8 @@
 
 ## v0.2.7（2026-11-30）
 
+已发布：<https://github.com/Yiukiwhk/sleep-schedule/releases/tag/v0.2.7>
+
 服务器写入冷却由 10 秒改为 5 秒。
 
 - `SSP_WRITE_COOLDOWN_SECONDS` 的默认值改为 `5`（桌面版仍为 `0`）。冷却命中仍是 429 `error.write_too_fast`，
