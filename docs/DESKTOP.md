@@ -554,6 +554,8 @@ VirtualBox（免费）/ VMware Workstation Player（个人免费）/ Hyper-V（W
   `SHA256SUMS.txt` → Inno 编译安装包 → `dist\desktop\latest.json`（`version` / `min_supported` / `notes` / `url` / `sha256` / `size`）。
   `latest.json` 优先指向 `SleepSchedule-setup-*.exe`；没有安装包时退回 `SleepSchedule.exe`。
   pytest 阶段优先用 `backend\.venv`（带 pytest + httpx），没有该 venv 时才退回构建 venv，所以构建 venv 只需运行时依赖。
+  加 `-ArtifactsDir <目录>` 时，脚本会在末尾把安装包复制到该目录、并按当前版本号重新生成 portable zip（先删同名旧文件），
+  方便把分发产物集中放在仓库之外的固定目录。
 - `backend/app/version.py` 的 `VERSION` 是版本唯一来源；`desktop/__init__.py` 与上一行保持一致，`build.ps1` 从后者读版本号。
 - `desktop/updater.py`（新增）：读 `https://yiuki.me/desktop/latest.json`，`parse_version` / `is_newer` / `check()`；
   网络或格式失败只返回 `error` 不抛异常；非 https 下载地址与非法 sha256 进 `warnings`。

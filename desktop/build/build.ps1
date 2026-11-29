@@ -2,6 +2,7 @@
 #
 #   pwsh -File desktop/build/build.ps1
 #   pwsh -File desktop/build/build.ps1 -SkipTests
+#   pwsh -File desktop/build/build.ps1 -ArtifactsDir "$env:USERPROFILE\Desktop\work\sleepschedule"
 #
 # Output: dist\desktop\SleepSchedule\SleepSchedule.exe plus dist\desktop\SHA256SUMS.txt.
 # Inno Setup runs only when desktop\build\installer.iss and ISCC.exe both exist.
@@ -9,7 +10,8 @@
 param(
     [switch]$SkipTests,
     [string]$Python = "",
-    [string]$Iscc = ""
+    [string]$Iscc = "",
+    [string]$ArtifactsDir = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -105,3 +107,22 @@ $manifestPath = Join-Path (Resolve-Path "dist\desktop").Path "latest.json"
 [System.IO.File]::WriteAllText($manifestPath, [string]$manifestJson, (New-Object System.Text.UTF8Encoding($false)))
 if ((Get-Item $manifestPath).Length -lt 2) { throw "latest.json is empty" }
 Write-Host ("artifacts in dist\desktop (latest.json {0} bytes)" -f (Get-Item $manifestPath).Length)
+
+# Optional: copy the shipping artifacts to a hand-off folder (for example
+# -ArtifactsDir "$env:USERPROFILE\Desktop\work\sleepschedule"). The folder is
+# outside the repository on purpose, so no local path is baked in here.
+if ($ArtifactsDir -ne "") {
+    $target = [System.IO.Path]::GetFullPath($ArtifactsDir)
+    if (-not (Test-Path $target)) { New-Item -ItemType Directory -Path $target -Force | Out-Null }
+    Get-ChildItem -Path $target -Filter "SleepSchedule-setup-*.exe" | Remove-Item -Force
+    Get-ChildItem -Path $target -Filter "SleepSchedule-portable-*.zip" | Remove-Item -Force
+    if ($installerFile) {
+        Copy-Item -Path $installerFile.FullName -Destination $target -Force
+        Write-Host ("copied {0}" -f $installerFile.Name)
+    }
+    $portableZip = Join-Path $target ("SleepSchedule-portable-{0}.zip" -f $Version)
+    $bundle = (Resolve-Path "dist\desktop\SleepSchedule").Path
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($bundle, $portableZip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
+    Write-Host ("wrote {0} ({1} bytes)" -f (Split-Path $portableZip -Leaf), (Get-Item $portableZip).Length)
+}
