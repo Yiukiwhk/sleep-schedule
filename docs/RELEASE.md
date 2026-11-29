@@ -16,8 +16,8 @@
 
 | 文件 | 大小（字节） | SHA-256 |
 | --- | --- | --- |
-| `SleepSchedule-setup-0.2.7.exe` | 72,018,456 | `f43c5b98b81efc33a4fe3819c5022642d57d5072f6b2ecda2cda3089fb203b3d` |
-| `SleepSchedule-portable-0.2.7.zip` | 96,814,060 | `c4b73decbf31a702aac63aae0f07ebd21239763edfa1e083976215f6d3711e0b` |
+| `SleepSchedule-setup-0.2.7.exe` | 72,012,572 | `412760365ee385466d1119eabb1b9f5b1d0f2d2547b00a41b1112f1e692ba1cd` |
+| `SleepSchedule-portable-0.2.7.zip` | 96,819,671 | `458b4273f432ac2239578057983525817e52b369b15e64194eda5e885e295c58` |
 
 ## v0.2.6（2026-11-27）
 
