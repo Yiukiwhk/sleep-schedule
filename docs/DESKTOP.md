@@ -71,7 +71,7 @@ desktop/
 | 记录 CRUD / 日历 / 圆筒 | 有 | 有 | 同一套前端 |
 | 建议引擎 | 有 | 有 | 本地算，离线可用 |
 | 三餐锚点 | 有 | 有 | 设置随同步走 |
-| 写入冷却 | 10 秒 | **0** | 单人本地无并发 |
+| 写入冷却 | 5 秒 | **0** | 单人本地无并发 |
 | 记录保留 | 6 个月 | **不自动删除**（`RETENTION_MONTHS=1200`） | 本机档案，不删数据 |
 | 注销账号 | 有 | 换成「清空本地数据」 | 无账号可注销 |
 | 云同步 | — | 有（可选） | §6 / §7 |
@@ -824,3 +824,14 @@ VirtualBox（免费）/ VMware Workstation Player（个人免费）/ Hyper-V（W
   `test_rows_outside_server_retention_stay_local`（本机 3 条、push 2 条记录 + 1 条设置、另一台只拉到 2 条、本机仍 3 条）。
 - 版本 `0.2.6`：`backend/app/version.py`、`desktop/__init__.py`、`deploy/remote_apply_fix.sh` 的 4am grep 同步，
   并新增自证 `def retention_floor(` 与 `sync.out_of_retention`。
+
+### 0.2.7（2026-11-30）
+
+服务器写入冷却由 10 秒改为 5 秒。
+
+- `backend/app/config.py`：`WRITE_COOLDOWN_SECONDS` 的服务器默认值改为 `5`（桌面仍为 `0`）。
+  命中冷却时依旧是 429 `error.write_too_fast`，响应里的 `retry_after_seconds` 与
+  `/api/records/meta` 的 `write_cooldown_seconds` 自动跟随，无需前端改动。
+- `backend/app/api/records.py` 的注释、`deploy/remote_apply_fix.sh` 的 4al 自证（`else 5)`、`5 秒防重复提交`）、
+  `deploy/accept_local.ps1` 的说明文字同步；`docs/` 与 `README.md` 中所有「10 秒冷却」表述改为 5 秒。
+- 版本 `0.2.7`：`backend/app/version.py`、`desktop/__init__.py`、`deploy/remote_apply_fix.sh` 的 4am grep 同步。

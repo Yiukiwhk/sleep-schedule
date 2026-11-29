@@ -58,7 +58,7 @@
 
 - 列表接口统一接受 `page`（默认 1）与 `page_size`（默认 20，最大 100），返回
   `{items, total, page, page_size, pages}`。
-- 所有**写操作（POST / PUT / PATCH / DELETE）**受同一用户 10 秒冷却限制
+- 所有**写操作（POST / PUT / PATCH / DELETE）**受同一用户 5 秒冷却限制
   （`SSP_WRITE_COOLDOWN_SECONDS`），命中返回 429 与 `error.write_too_fast`；剩余秒数也可从
   `GET /api/records/meta` 的 `cooldown_remaining_seconds` 读到。
 
@@ -237,7 +237,7 @@
 
 > 记录里**没有**"最晚起床 / 最早入睡"两个字段了：这两个约束已按用户要求删除，
 > 请求里带上它们不会报错，但服务端不会保存、也不会再据此限制计划。
-成功返回 **201**；10 秒内重复写入返回 429 `error.write_too_fast`。
+成功返回 **201**；5 秒内重复写入返回 429 `error.write_too_fast`。
 
 ### 记录查询与维护
 
@@ -409,7 +409,7 @@
 
 ### `POST /api/advice/checkin`
 
-三餐卡片的“已吃 / 跳过 / 不想吃”一键确认，会写回当天记录（因此受 10 秒写入冷却限制）。
+三餐卡片的“已吃 / 跳过 / 不想吃”一键确认，会写回当天记录（因此受 5 秒写入冷却限制）。
 
 ```json
 {

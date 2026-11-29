@@ -137,10 +137,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\accept_local.ps
 #   -KeepRunning                      跑完保留两个服务
 ```
 
-执行顺序：以 `.tmp\accept\app.db` 为临时库启动后端（**关闭 10 秒写入冷却**，便于连续铺数据）
+执行顺序：以 `.tmp\accept\app.db` 为临时库启动后端（**关闭 5 秒写入冷却**，便于连续铺数据）
 → 用 `deploy/serve_local.ps1` 起便携 Nginx（8082，加载生产 vhost）→ 跑编码/导入/i18n/CSS 自检 +
 模块图 + 冒烟（全部经 Nginx）→ 无头 Edge 打开同源探针页 `zz-smoke-advice.html`，登录并渲染，
-截图并把 DOM 统计写回 `/healthz?ui=...` 供脚本断言 → **清库、以默认 10 秒冷却重启后端跑
+截图并把 DOM 统计写回 `/healthz?ui=...` 供脚本断言 → **清库、以默认 5 秒冷却重启后端跑
 `tests/e2e_http.py`** → 关服务。截图落在 `.tmp\accept\advice-*.png`。
 
 七档浏览器场景：
@@ -563,7 +563,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\accept_local.ps
 
 ## 写入冷却：提示要自己收尾（2026-11）
 
-后端有 10 秒写入冷却，记录页顶部会显示倒计时提示。倒计时靠 `tick()` 每秒重画，
+后端有 5 秒写入冷却，记录页顶部会显示倒计时提示。倒计时靠 `tick()` 每秒重画，
 **归零的那一帧也必须重画**：如果只在 `cooldownRemaining() > 0` 时渲染，最后一帧永远
 执行不到，提示会冻在「写入过于频繁，请在 1 秒后重试」上，再也不消失（线上真出现过，
 用户报的就是这个）。

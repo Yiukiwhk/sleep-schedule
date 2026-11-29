@@ -5,8 +5,8 @@
 #   4) headless Edge opens a same-origin probe page: seeds data, logs in, renders the
 #      advice page, screenshots it, and reports the rendered DOM back through
 #      /healthz?ui=... (lands in the backend access log) for scripted assertions
-#   5) restart the backend with the DEFAULT 10s write cooldown on a fresh DB and run
-#      tests/e2e_http.py (it asserts that a second write within 10s is rejected)
+#   5) restart the backend with the DEFAULT 5s write cooldown on a fresh DB and run
+#      tests/e2e_http.py (it asserts that a second write within 5s is rejected)
 #
 #   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\deploy\accept_local.ps1
 #   ... -KeepRunning      keep both servers up after the checks
@@ -79,9 +79,9 @@ function Wait-Http([string]$Url, [int]$Seconds) {
     return $false
 }
 
-# Phase A runs with the 10s per-user write cooldown disabled so the probe page can seed
+# Phase A runs with the 5s per-user write cooldown disabled so the probe page can seed
 # five days of records back to back. The e2e suite asserts that the cooldown DOES reject a
-# second write within 10s, so phase B restarts the backend with the default cooldown.
+# second write within 5s, so phase B restarts the backend with the default cooldown.
 function Start-Backend([switch]$CooldownOff, [string]$Tag) {
     if ($CooldownOff) { $env:SSP_WRITE_COOLDOWN_SECONDS = "0" }
     else { Remove-Item Env:\SSP_WRITE_COOLDOWN_SECONDS -ErrorAction SilentlyContinue }
@@ -475,7 +475,7 @@ if (-not $SkipBrowser) {
 }
 
 if (-not $BrowserOnly) {
-Write-Host "== phase B: restart backend with the default 10s write cooldown, run e2e =="
+Write-Host "== phase B: restart backend with the default 5s write cooldown, run e2e =="
 Stop-Process -Id $backend.Id -Force -ErrorAction SilentlyContinue
 Stop-Listener $BackendPort
 Remove-Item (Join-Path $accept "app.db*") -Force -ErrorAction SilentlyContinue

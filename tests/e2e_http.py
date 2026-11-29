@@ -159,7 +159,7 @@ def main() -> int:
     status, body, _ = alice.get("/api/records")
     check("初始记录为空", status == 200 and body.get("total") == 0, f"{status} {body}")
 
-    # 格式校验先于 10 秒防重（429 优先于 422），因此以下两条要在首次写入之前验证
+    # 格式校验先于 5 秒防重（429 优先于 422），因此以下两条要在首次写入之前验证
     status, body, _ = alice.post("/api/records", {"sleep_time": "25:00", "wake_time": "09:00", "record_date": "2025-10-02"})
     check("非法时间被拒(422)", status == 422, f"{status} {body}")
 

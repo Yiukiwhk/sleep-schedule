@@ -83,7 +83,7 @@ class Settings:
 
     # ---------- 写入节流 ----------
     # 桌面版是单机单人，没有并发写入，默认不节流。
-    WRITE_COOLDOWN_SECONDS: int = _env_int("WRITE_COOLDOWN_SECONDS", 0 if MODE == "desktop" else 10)
+    WRITE_COOLDOWN_SECONDS: int = _env_int("WRITE_COOLDOWN_SECONDS", 0 if MODE == "desktop" else 5)
 
     # ---------- 数据保留 ----------
     # 服务器保留 24 个月（多用户共享磁盘）；桌面版数据只在本机，不自动删除。

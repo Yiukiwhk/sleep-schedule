@@ -4,6 +4,19 @@
 [`docs/DESKTOP.md`](DESKTOP.md) 第 10、13 节；桌面端用 `deploy\publish_desktop.ps1` 发布到
 `https://yiuki.me/desktop/`，GitHub Release 的附件与此处列出的文件一致。
 
+## v0.2.7（2026-11-30）
+
+服务器写入冷却由 10 秒改为 5 秒。
+
+- `SSP_WRITE_COOLDOWN_SECONDS` 的默认值改为 `5`（桌面版仍为 `0`）。冷却命中仍是 429 `error.write_too_fast`，
+  `retry_after_seconds` 与 `/api/records/meta` 的 `write_cooldown_seconds` 自动跟随新值。
+- 无界面与协议变更；桌面端功能不受影响。
+
+| 文件 | 大小（字节） | SHA-256 |
+| --- | --- | --- |
+| `SleepSchedule-setup-0.2.7.exe` | 72,018,456 | `f43c5b98b81efc33a4fe3819c5022642d57d5072f6b2ecda2cda3089fb203b3d` |
+| `SleepSchedule-portable-0.2.7.zip` | 96,814,060 | `c4b73decbf31a702aac63aae0f07ebd21239763edfa1e083976215f6d3711e0b` |
+
 ## v0.2.6（2026-11-27）
 
 已发布：<https://github.com/Yiukiwhk/sleep-schedule/releases/tag/v0.2.6>

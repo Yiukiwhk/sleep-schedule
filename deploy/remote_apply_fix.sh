@@ -298,8 +298,8 @@ grep_file() {  # grep_file <label> <file> <needle>
         fail=$((fail + 1))
     fi
 }
-grep_file "config: cooldown default"  "$APP_DIR/backend/app/config.py"                 'else 10)'
-grep_file "records: 10s docstring"  "$APP_DIR/backend/app/api/records.py"            '10 秒防重复提交'
+grep_file "config: cooldown default"  "$APP_DIR/backend/app/config.py"                 'else 5)'
+grep_file "records: 5s docstring"  "$APP_DIR/backend/app/api/records.py"            '5 秒防重复提交'
 grep_file "auth service: warning"   "$APP_DIR/backend/app/services/auth_service.py"  'def failure_warning'
 grep_file "api auth: warning used"  "$APP_DIR/backend/app/api/auth.py"               'failure_warning('
 grep_file "i18n: warning key"       "$WEBROOT/shared/i18n.js"                        'error.invalid_credentials_attempts'
@@ -667,7 +667,7 @@ grep_file "i18n.js: both hint texts exist" "$WEBROOT/shared/i18n.js" 'advice.anc
 
 echo "== 4am. the cloud sync API that desktop builds call is deployed =="
 # 桌面端绑定云端账号时调用 /api/sync/*；缺一个模块就 404，桌面端只会看到"绑定失败"。
-grep_file "version module shipped" "$APP_DIR/backend/app/version.py" 'VERSION = "0.2.6"'
+grep_file "version module shipped" "$APP_DIR/backend/app/version.py" 'VERSION = "0.2.7"'
 grep_file "main: desktop routers are conditional" "$APP_DIR/backend/app/main.py" 'include_desktop=settings.DESKTOP'
 grep_file "local guard: token header checked" "$APP_DIR/backend/app/core/local_guard.py" 'X-Local-Token'
 grep_file "sync engine: lww compare" "$APP_DIR/backend/app/services/sync_engine.py" 'def is_newer'
