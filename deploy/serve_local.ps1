@@ -76,6 +76,10 @@ New-Item -ItemType Directory -Path $www -Force | Out-Null
 foreach ($d in @("user", "admin", "shared")) {
     Copy-Item -LiteralPath (Join-Path $Root "frontend\$d") -Destination (Join-Path $www $d) -Recurse
 }
+$robots = Join-Path $Root "deploy\robots.txt"
+if (Test-Path -LiteralPath $robots) {
+    Copy-Item -LiteralPath $robots -Destination (Join-Path $www "robots.txt")
+}
 Write-Host ("mirrored static tree: " + (Get-ChildItem -Path $www -Recurse -File).Count + " files")
 
 # --------------------------------------------------------------- config -------

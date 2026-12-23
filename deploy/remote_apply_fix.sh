@@ -29,6 +29,7 @@ bash -n "$0" || { echo "!! syntax error in $0"; exit 1; }
 
 echo "== 1. static files =="
 test -d "$STAGE" || { echo "missing stage dir $STAGE"; exit 1; }
+test -f "$STAGE/robots.txt" || { echo "missing robots.txt in stage"; exit 1; }
 sudo_run mkdir -p "$WEBROOT"
 for sub in user admin shared; do
     if [ -d "$STAGE/frontend/$sub" ]; then
@@ -37,6 +38,8 @@ for sub in user admin shared; do
         printf '   %-7s %s files\n' "$sub" "$(find "$WEBROOT/$sub" -type f | wc -l)"
     fi
 done
+sudo_run install -m 0644 -o www-data -g www-data "$STAGE/robots.txt" "$WEBROOT/robots.txt"
+echo "   robots.txt installed at the webroot"
 sudo_run chown -R www-data:www-data "$WEBROOT"
 sudo_run find "$WEBROOT" -type d -exec chmod 755 {} +
 sudo_run find "$WEBROOT" -type f -exec chmod 644 {} +
@@ -721,6 +724,20 @@ if [ -f "$WEBROOT/desktop/latest.json" ]; then
     echo "  ok   latest.json published"
 else
     echo "  note latest.json not published yet (deploy/publish_desktop.ps1)"
+fi
+
+echo "== 4ao. robots.txt is served as plain text and blocks AI training crawlers =="
+grep_fixed "vhost: robots has its own location" "$VHOST" 'location = /robots.txt {'
+grep_fixed "robots: wildcard allows browsing" "$WEBROOT/robots.txt" 'Allow: /'
+grep_fixed "robots: training crawlers disallowed" "$WEBROOT/robots.txt" 'User-agent: GPTBot'
+grep_fixed "robots: AI search agent present" "$WEBROOT/robots.txt" 'User-agent: OAI-SearchBot'
+grep_fixed "robots: AI search stays out of /user" "$WEBROOT/robots.txt" 'Disallow: /user'
+check "robots.txt" "http://127.0.0.1/robots.txt" 200 'User-agent: GPTBot'
+robots_type=$(curl -sI -m 10 http://127.0.0.1/robots.txt | tr 'A-Z' 'a-z' | grep -c '^content-type: text/plain' || true)
+if [ "${robots_type:-0}" -ge 1 ]; then
+    echo "  ok   robots.txt content-type is text/plain"
+else
+    echo "  FAIL robots.txt content-type is not text/plain"; fail=$((fail + 1))
 fi
 
 if [ "$fail" -eq 0 ]; then

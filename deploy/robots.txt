@@ -1,0 +1,45 @@
+# robots.txt for yiuki.me
+#
+# Human visitors and ordinary search engines may browse the whole public site.
+# AI training crawlers are blocked; AI search / answer agents may read public
+# pages but must stay out of the application, admin, API and download paths.
+#
+# This file is served from /var/www/sleep-schedule/robots.txt by nginx.
+
+User-agent: *
+Allow: /
+
+# --- AI training crawlers: no crawling at all ---
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: cohere-ai
+User-agent: AI2Bot
+User-agent: Diffbot
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: FacebookBot
+User-agent: Timpibot
+User-agent: FriendlyCrawler
+User-agent: Webzio-Extended
+Disallow: /
+
+# --- AI search / answer agents: public pages only ---
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Claude-Web
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Amazonbot
+User-agent: YouBot
+Disallow: /user
+Disallow: /admin
+Disallow: /api
+Disallow: /desktop
