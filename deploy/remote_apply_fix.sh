@@ -17,6 +17,10 @@ PASS="$SUDO_PASS"
 sudo_run() { echo "$PASS" | sudo -S -p '' "$@"; }
 
 STAGE="${STAGE:-/tmp/sleep-fix}"
+# The schema checker runs as root.  The restricted CI entrypoint points this at
+# a root-owned copy so a deploy key can never execute code from the uploaded
+# stage as root; password deployments keep using the staged copy.
+SCHEMA_CHECK="${SCHEMA_CHECK:-$STAGE/schema_check.py}"
 WEBROOT=/var/www/sleep-schedule
 APP_DIR=/opt/sleep-schedule
 VHOST=/etc/nginx/sites-available/sleep-schedule
@@ -253,7 +257,7 @@ for route in checkin notice-ack replan; do
 done
 
 echo "== 4d. database migration =="
-schema=$(sudo_run python3 "$STAGE/schema_check.py" /var/lib/sleep-schedule/app.db 2>/dev/null || true)
+schema=$(sudo_run python3 "$SCHEMA_CHECK" /var/lib/sleep-schedule/app.db 2>/dev/null || true)
 printf '  ..   %-30s %s\n' "schema" "${schema:-<unavailable>}"
 case "$schema" in
     *'"users_has_notice_ack": true'*) echo "  ok   users.advice_notice_ack present" ;;

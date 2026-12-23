@@ -5,17 +5,22 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: 勾选后把本次运行发布到 yiuki.me（只能在 main 分支）
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   checks:
     name: 自检 + 测试 + HTTP 端到端
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -104,3 +109,55 @@ jobs:
       - name: 失败时打印服务日志
         if: failure()
         run: cat "${{ runner.temp }}/server.log" || true
+
+  deploy:
+    name: 手动发布到 yiuki.me
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: deploy-yiuki-me
+      cancel-in-progress: false
+    steps:
+      - name: 只允许从 main 分支发布
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::手动发布只能在 main 分支运行；当前是 ${{ github.ref_name }}"
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: 组装发布包
+        run: python3 deploy/stage_release.py --stage "$RUNNER_TEMP/deploy-stage"
+
+      - name: 安装部署密钥
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_SSH_KEY:-}" ]; then
+            echo "::error::缺少 DEPLOY_SSH_KEY secret；请在仓库 Actions secrets 中添加"
+            exit 1
+          fi
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          install -m 644 deploy/known_hosts "$HOME/.ssh/known_hosts"
+
+      - name: 上传并发布
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST || '39.106.196.92' }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER || 'sleepdeploy' }}
+          DEPLOY_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          stage="/home/sleepdeploy/incoming/${DEPLOY_RUN_ID}"
+          opts=(-i "$HOME/.ssh/deploy_key" -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
+          ssh "${opts[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" "rm -rf '${stage}' && mkdir -p '${stage}'"
+          rsync -az --delete \
+            -e "ssh -i $HOME/.ssh/deploy_key -p 22 -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            "$RUNNER_TEMP/deploy-stage/" "${DEPLOY_USER}@${DEPLOY_HOST}:${stage}/"
+          ssh "${opts[@]}" "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "sudo -n /usr/local/sbin/sleep-schedule-deploy '${stage}' && rm -rf '${stage}'"
